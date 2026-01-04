@@ -12,13 +12,29 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+// relations:
+// one to many relation between User and Post
+// one to one relation between User and Profile
 
+//user table
 model User {
   id Int @id @default(autoincrement())
   name String 
   email String @unique
-  posts Post[] // <---- opposite relation
+  role ROLE @default(USER)
+  posts Post[] // <---- opposite relation one to many
+  profile Profile? //<---- opposite relation one to one
 }
+
+// profile
+model Profile {
+  id Int @id @default(autoincrement())
+  bio String?
+  dateOfBirth DateTime?
+  userId Int @unique
+  user User @relation(fields: [userId], references: [id])
+}
+
 
 model Post {
   id Int @id @default(autoincrement())
@@ -30,4 +46,9 @@ model Post {
 
   authorId Int
   author User @relation(fields: [authorId], references: [id])
+}
+
+enum ROLE {
+  USER
+  ADMIN
 }
